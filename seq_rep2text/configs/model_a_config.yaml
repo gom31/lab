@@ -1,13 +1,24 @@
 model:
+  type: "ModelA"
   llama_id: "meta-llama/Meta-Llama-3.1-8B"
   t5_id: "t5-base"
   target_layer: 16
   adapter_in_dim: 4096
   adapter_out_dim: 768
 
+# Llama Scope 및 최신 SAE 연구 설정 반영 영역
+sae:
+  input_dim: 4096
+  expansion_factor: 32      # 4096 * 32 = 131,072 (Llama 3.1 8B 표준 32x 확장)
+  hidden_dim: 131072
+  l1_coefficient: 0.00005   # Vanilla SAE용 L1 정규화 패널티
+  top_k: 32                 # 최신 연구(Top-K SAE)에서 주로 K=32 사용
+
 training:
-  batch_size: 4
-  learning_rate: 0.0001
+  batch_size: 32            # SAE 학습 안정성을 위해 배치 사이즈 증대
+  learning_rate: 0.0003     # 표준 Adam 파라미터 (3e-4)
+  adam_beta1: 0.0           # SAE 특징 업데이트 반영을 위한 낮은 모멘텀 (0.0 또는 0.85)
+  adam_beta2: 0.9999        # 희소 특징 유지를 위해 매우 높은 beta2 유지
   epochs: 10
   alpha: 1.0
   beta: 0.5

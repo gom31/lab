@@ -36,7 +36,8 @@ def main():
         # Train Adapter, T5, and SAE only
         optimizer = torch.optim.AdamW(
             list(model.adapter.parameters()) + list(model.t5.parameters()) + list(model.sae.parameters()),
-            lr=float(config['training']['learning_rate'])
+            lr=float(config['training']['learning_rate']),
+            betas=(float(config['training'].get('adam_beta1', 0.9)), float(config['training'].get('adam_beta2', 0.999)))
         )
     else:
         model = SeqRep2TextModelB(config).to(device)
@@ -46,7 +47,8 @@ def main():
         # Train LoRA wrapped Decoder and SAE
         optimizer = torch.optim.AdamW(
             [p for p in model.parameters() if p.requires_grad],
-            lr=float(config['training']['learning_rate'])
+            lr=float(config['training']['learning_rate']),
+            betas=(float(config['training'].get('adam_beta1', 0.9)), float(config['training'].get('adam_beta2', 0.999)))
         )
         
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
