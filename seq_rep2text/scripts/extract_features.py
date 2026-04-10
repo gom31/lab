@@ -11,13 +11,19 @@ def main():
     os.makedirs(output_dir, exist_ok=True)
     
     # 1. 원본 데이터 로드
-    df = pd.DataFrame({
-        "id": ["pat_01", "pat_02"],
-        "abstract": [
-            "A smart refrigerator system with computer vision...",
-            "A method for discovering technical vacancies using AI..."
-        ]
-    })
+    csv_path = "data/raw/patent_data.csv"
+    if os.path.exists(csv_path):
+        print(f"Loading data from {csv_path}...")
+        df = pd.read_csv(csv_path)
+    else:
+        print(f"{csv_path} not found! Fallback to dummy data.")
+        df = pd.DataFrame({
+            "id": ["pat_01", "pat_02"],
+            "abstract": [
+                "A smart refrigerator system with computer vision...",
+                "A method for discovering technical vacancies using AI..."
+            ]
+        })
     
     # 2. Llama 로드 (추론 모드, FP16)
     tokenizer = AutoTokenizer.from_pretrained("meta-llama/Meta-Llama-3.1-8B")

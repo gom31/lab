@@ -54,8 +54,8 @@ def main():
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(f"Model initialized. Trainable parameters: {trainable_params:,}")
 
-    # 2. 데이터셋 세팅 (필요시 더미 CSV 및 텐서 자동 생성)
-    csv_path = "data/raw/patent_dummy.csv"
+    # 2. 데이터셋 세팅 (필요시 더미 CSV 자동 생성)
+    csv_path = "data/raw/patent_data.csv"
     os.makedirs(os.path.dirname(csv_path), exist_ok=True)
     if not os.path.exists(csv_path):
         pd.DataFrame({
@@ -63,6 +63,7 @@ def main():
             'split': ['train', 'train'],
             'abstract': ['A smart refrigerator system with computer vision...', 'AI vacancy discovery methodology...']
         }).to_csv(csv_path, index=False)
+        print(f"Created a sample dataset at {csv_path}")
 
     train_dataset = PatentFeatureDataset(
         features_dir=config['data'].get('extracted_features_dir', "data/processed/features"),
