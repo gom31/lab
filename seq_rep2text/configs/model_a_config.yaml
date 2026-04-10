@@ -1,0 +1,18 @@
+model:
+  llama_id: "meta-llama/Meta-Llama-3.1-8B"
+  t5_id: "t5-base"
+  target_layer: 16
+  adapter_in_dim: 4096
+  adapter_out_dim: 768
+
+training:
+  batch_size: 4
+  learning_rate: 0.0001
+  epochs: 10
+  alpha: 1.0
+  beta: 0.5
+  device: "cuda"
+
+data:
+  train_path: "data/processed/train_features.pt"
+  val_path: "data/processed/val_features.pt"

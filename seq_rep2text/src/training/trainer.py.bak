@@ -1,0 +1,38 @@
+import torch
+from tqdm import tqdm
+
+class Trainer:
+    def __init__(self, model, optimizer, train_loader, criterion, device):
+        self.model = model
+        self.optimizer = optimizer
+        self.train_loader = train_loader
+        self.criterion = criterion
+        self.device = device
+
+    def train_epoch(self, epoch):
+        self.model.train()
+        total_loss = 0
+        
+        progress_bar = tqdm(self.train_loader, desc=f"Epoch {epoch}")
+        
+        for batch in progress_bar:
+            h_orig = batch['h_orig'].to(self.device)
+            target_sem = batch['target_sem'].to(self.device)
+            labels = batch['labels'].to(self.device)
+            
+            self.optimizer.zero_grad()
+            
+            # 순전파
+            recon_loss, logits, h_mod = self.model(h_orig=h_orig, labels=labels)
+            
+            # Hybrid Loss 계산
+            loss, sem_loss = self.criterion(recon_loss, h_mod, target_sem)
+            
+            # 역전파
+            loss.backward()
+            self.optimizer.step()
+            
+            total_loss += loss.item()
+            progress_bar.set_postfix({'loss': loss.item(), 'recon': recon_loss.item()})
+            
+        return total_loss / len(self.train_loader)
